@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business OS.AI / AltınEV: Katılım Finans & Varlık Yönetimi</title>
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        /* Tüm stiller aynen korunuyor */
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #0b1120;
+            color: #e2e8f0;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 8px;
+        }
+        .bg-card {
+            background: #1e293b;
+        }
+        .text-gold {
+            color: #fbbf24;
+        }
+        .bg-gold {
+            background: #fbbf24;
+        }
+        .border-gold {
+            border-color: #fbbf24;
+        }
+        .sidebar-link {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .sidebar-link:hover {
+            background: #1e293b;
+            border-left: 3px solid #fbbf24;
+            padding-left: 1.2rem;
+        }
+        .sidebar-link.active {
+            background: #1e293b;
+            border-left: 3px solid #fbbf24;
+        }
+        .card-hover {
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+        #loginOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 17, 32, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(8px);
+        }
+        .login-box {
+            background: #1e293b;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            max-width: 420px;
+            width: 100%;
+            border: 1px solid #334155;
+        }
+        .login-box input {
+            background: #0b1120;
+            border: 1px solid #334155;
+            color: white;
+        }
+        .login-box input:focus {
+            border-color: #fbbf24;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+        }
+        .whatsapp-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            background: #25d366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                width: 280px;
+                height: 100vh;
+                transition: transform 0.3s ease;
+                background: #0f172a;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.6);
+                z-index: 40;
+            }
+            .sidebar-overlay.open {
+                display: block;
+            }
+        }
+        .module-content {
+            display: none;
+        }
+        .module-content.active {
+            display: block;
+        }
+        .module-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid #334155;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .module-card:hover {
+            border-color: #fbbf24;
+            transform: translateY(-3px);
+        }
+        .module-card.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(0.6);
+        }
+        .product-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .product-card img {
+            border-radius: 0.5rem;
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            background: #2d3748;
+        }
+        .package-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #334155;
+            transition: 0.25s;
+        }
+        .package-card:hover {
+            border-color: #fbbf24;
+            transform: translateY(-4px);
+        }
+        .package-card .price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .package-card .price .yearly {
+            display: none;
+        }
+        .package-card.show-yearly .price .monthly {
+            display: none;
+        }
+        .package-card.show-yearly .price .yearly {
+            display: inline;
+        }
+        .package-card ul {
+            text-align: left;
+            margin-top: 1rem;
+            list-style: none;
+            padding: 0;
+        }
+        .package-card ul li {
+            padding: 0.3rem 0;
+            border-bottom: 1px solid #2d3748;
+            font-size: 0.9rem;
+        }
+        .package-card ul li:last-child {
+            border-bottom: none;
+        }
+        .btn-select {
+            margin-top: 1.2rem;
+            background: #fbbf24;
+            color: #000;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-select:hover {
+            background: #fcd34d;
+        }
+        .toggle-switch {
+            width: 40px;
+            height: 22px;
+            background: #4b5563;
+            border-radius: 12px;
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: #fbbf24;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .toggle-switch.active::after {
+            left: 20px;
+        }
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #2d3748;
+            font-size: 0.9rem;
+        }
+        .kpi-item:last-child {
+            border-bottom: none;
+        }
+        .portfolio-table th,
+        .cashflow-table th,
+        .operation-table th {
+            text-align: left;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding-bottom: 0.5rem;
+        }
+        .portfolio-table td,
+        .cashflow-table td,
+        .operation-table td {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #2d3748;
+            font-size: 0.9rem;
+        }
+        .portfolio-table tr:last-child td,
+        .cashflow-table tr:last-child td,
+        .operation-table tr:last-child td {
+            border-bottom: none;
+        }
+        .accounting-table th {
+            text-align: left;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #334155;
+        }
+        .accounting-table td {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #2d3748;
+            font-size: 0.9rem;
+        }
+        .accounting-table tr:last-child td {
+            border-bottom: none;
+        }
+        .accounting-table .total {
+            border-top: 2px solid #fbbf24;
+            font-weight: 600;
+        }
+        .ai-report-box {
+            background: #0b1120;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            min-height: 120px;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .ai-report-box.loading {
+            opacity: 0.6;
+        }
+        .property-card {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid #334155;
+            transition: 0.2s;
+        }
+        .property-card:hover {
+            border-color: #fbbf24;
+            transform: translateY(-3px);
+        }
+        .property-card img {
+            border-radius: 0.5rem;
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            background: #2d3748;
+        }
+        .coop-item {
+            background: #0b1120;
+            border-left: 3px solid #fbbf24;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .mentor-card {
+            background: #0b1120;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+        }
+        .mentor-card .icon-circle {
+            width: 48px;
+            height: 48px;
+            background: #fbbf24;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-size: 1.25rem;
+        }
+        .biomarker-item {
+            display: flex;
+            flex-direction: column;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #2d3748;
+        }
+        .biomarker-item .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .biomarker-item .advice-text {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 0.2rem;
+            padding-left: 0.3rem;
+            border-left: 2px solid #fbbf24;
+        }
+        .biomarker-item .status {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.6rem;
+            border-radius: 999px;
+        }
+        .fire-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .subscription-toggle {
+            background: #0b1120;
+            border-radius: 999px;
+            padding: 0.25rem;
+            display: inline-flex;
+            border: 1px solid #334155;
+        }
+        .subscription-toggle button {
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+            background: transparent;
+            color: #94a3b8;
+        }
+        .subscription-toggle button.active {
+            background: #fbbf24;
+            color: #000;
+            box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+        }
+        .file-drop-zone {
+            border: 2px dashed #4b5563;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .file-drop-zone:hover {
+            border-color: #fbbf24;
+        }
+        .file-drop-zone.dragover {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.05);
+        }
+        .ai-assist-btn {
+            background: #1e293b;
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            padding: 0.2rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ai-assist-btn:hover {
+            background: #fbbf24;
+            color: #000;
+        }
+        .edit-input {
+            background: #0b1120;
+            border: 1px solid #334155;
+            border-radius: 0.25rem;
+            color: white;
+            padding: 0.1rem 0.4rem;
+            width: 90px;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+        .edit-input:focus {
+            border-color: #fbbf24;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== LOGIN ========== -->
+    <div id="loginOverlay">
+        <div class="login-box">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full bg-gold flex items-center justify-center text-black text-3xl font-bold mx-auto">A</div>
+                <h2 class="text-xl font-bold mt-4 text-white">Business <span class="text-gold">OS.AI</span></h2>
+                <p class="text-sm text-gray-400">AltınEV · Katılım Finans & Varlık Yönetimi</p>
+            </div>
+            <form id="loginForm" class="mt-6">
+                <label class="block text-sm text-gray-300">Şifre</label>
+                <input type="password" id="loginPassword" placeholder="Şifrenizi girin" class="w-full mt-1 px-4 py-2.5 rounded-lg" />
+                <button type="submit" class="w-full mt-4 bg-gold text-black font-semibold py-2.5 rounded-lg hover:bg-yellow-400 transition">Giriş Yap</button>
+                <p id="loginError" class="text-red-400 text-sm mt-2 hidden">Şifre hatalı, tekrar deneyin.</p>
+            </form>
+            <p class="text-xs text-center text-gray-500 mt-4">Demo şifre: <span class="text-gold">admin123</span></p>
+        </div>
+    </div>
+
+    <!-- ========== ANA UYGULAMA ========== -->
+    <div id="mainApp" class="hidden">
+
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full w-64 bg-[#0f172a] border-r border-gray-800 overflow-y-auto z-50 transition-transform duration-300">
+            <div class="p-5 flex items-center gap-3 border-b border-gray-800">
+                <div class="w-10 h-10 rounded-full bg-gold flex items-center justify-center text-black font-bold text-xl">A</div>
+                <div class="leading-tight">
+                    <span class="text-lg font-bold text-white tracking-tight">Business <span class="text-gold">OS.AI</span></span>
+                    <p class="text-[10px] text-gray-400 leading-tight">AltınEV · Katılım Finans & Varlık Yönetimi</p>
+                </div>
+            </div>
+
+            <nav class="p-4 space-y-1 text-sm" id="sidebarNav">
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-2 mb-2">Genel</div>
+                <a data-module="dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white active"><i class="fas fa-th-large w-5 text-center"></i> Dashboard</a>
+                <a data-module="ai-cfo" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-robot w-5 text-center"></i> AI CFO</a>
+                <a data-module="strateji" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-chart-line w-5 text-center"></i> Strateji</a>
+
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-4 mb-2">Finans</div>
+                <a data-module="gelir-gider" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-coins w-5 text-center"></i> Gelir / Gider</a>
+                <a data-module="butce" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-wallet w-5 text-center"></i> Bütçe</a>
+                <a data-module="nakit-akisi" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-money-bill-wave w-5 text-center"></i> Nakit Akışı</a>
+                <a data-module="banka-kasa" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-university w-5 text-center"></i> Banka & Kasa</a>
+                <a data-module="faturalar" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-file-invoice w-5 text-center"></i> Faturalar</a>
+                <a data-module="muhasebe" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-balance-scale w-5 text-center"></i> Muhasebe</a>
+
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-4 mb-2">Operasyon</div>
+                <a data-module="satis" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-shopping-cart w-5 text-center"></i> Satış</a>
+                <a data-module="satinalma" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-truck w-5 text-center"></i> Satın Alma</a>
+                <a data-module="stok-depo" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-boxes w-5 text-center"></i> Stok & Depo</a>
+                <a data-module="uretim" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-industry w-5 text-center"></i> Üretim</a>
+                <a data-module="crm" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-users w-5 text-center"></i> CRM</a>
+                <a data-module="personel" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-user-tie w-5 text-center"></i> Personel</a>
+                <a data-module="projeler" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-tasks w-5 text-center"></i> Projeler</a>
+
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-4 mb-2">Gelişmiş</div>
+                <a data-module="market" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-store w-5 text-center"></i> Market</a>
+                <a data-module="helal" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-star-and-crescent w-5 text-center"></i> AltınEV</a>
+                <a data-module="pazarlama" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-bullhorn w-5 text-center"></i> Pazarlama</a>
+                <a data-module="kpi" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-chart-pie w-5 text-center"></i> KPI</a>
+                <a data-module="raporlar" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-file-alt w-5 text-center"></i> Raporlar</a>
+
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-4 mb-2">Danışmanlık</div>
+                <a data-module="longevity" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-heartbeat w-5 text-center"></i> Longevity Koçluk</a>
+                <a data-module="mentorship" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-handshake w-5 text-center"></i> Liderlik & Mentörlük</a>
+                <a data-module="fire" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-fire w-5 text-center"></i> Finansal Özgürlük</a>
+                <a data-module="danismanlik-paketleri" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-briefcase w-5 text-center"></i> Danışmanlık Paketleri</a>
+
+                <div class="text-xs uppercase text-gray-500 font-semibold tracking-wider mt-4 mb-2">Sistem</div>
+                <a data-module="paketler" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-crown w-5 text-center"></i> Kullanıcı Paketleri</a>
+                <a data-module="yonetim" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-cogs w-5 text-center"></i> Yönetim</a>
+                <a data-module="ayarlar" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white"><i class="fas fa-cog w-5 text-center"></i> Ayarlar</a>
+            </nav>
+
+            <div class="absolute bottom-0 left-0 w-full p-4 border-t border-gray-800 text-xs text-gray-500">
+                <div class="flex items-center gap-2"><span class="status-dot bg-green-500"></span> Sistem Çalışıyor</div>
+                <div class="mt-1">v3.0 · AI CFO Aktif</div>
+            </div>
+        </aside>
+
+        <!-- ===== ANA İÇERİK ===== -->
+        <div class="lg:ml-64 min-h-screen bg-[#0b1120]">
+
+            <!-- TOP NAV -->
+            <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-sm border-b border-gray-800 px-6 py-3 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-4 flex-1 min-w-[200px]">
+                    <button id="menuToggle" class="lg:hidden text-gray-300 hover:text-white text-xl" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                        <input type="text" id="aiCommandInput" placeholder="AI’ye sor: ‘Bu ay kârım neden düştü?’"
+                        class="w-full bg-[#1e293b] border border-gray-700 rounded-lg py-2 pl-10 pr-12 text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-gold/50 transition" />
+                        <button id="aiCommandBtn" class="absolute right-2 top-1/2 -translate-y-1/2 bg-gold text-black px-3 py-1 rounded-md text-xs font-medium hover:bg-yellow-400 transition">
+                            <i class="fas fa-paper-plane mr-1"></i> Gönder
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="relative text-gray-300 hover:text-white transition">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <img src="https://ui-avatars.com/api/?name=Ali+Yönetici&background=fbbf24&color=000&size=32" alt="Avatar" class="w-8 h-8 rounded-full border-2 border-gold" />
+                        <span class="hidden sm:inline text-sm font-medium">Ali Y.</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===== MODÜL İÇERİKLERİ ===== -->
+            <main class="p-6 space-y-6">
+
+                <!-- DASHBOARD (değişiklik yok) -->
+                <div id="module-dashboard" class="module-content active">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-th-large text-gold"></i> Genel Dashboard</h2>
+                        <div><span class="text-sm text-gray-400">Business OS.AI · AltınEV</span>
+                            <button class="ai-assist-btn ml-2" data-module="dashboard">AI Asistan</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Bakiye</div><div class="text-2xl font-bold text-gold"><input type="number" class="edit-input bg-transparent border-none text-gold text-2xl font-bold w-24" value="850000" step="1000" /></div><div class="text-xs text-green-400"><i class="fas fa-arrow-up"></i> +%8</div></div>
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Toplam Gelir</div><div class="text-2xl font-bold"><input type="number" class="edit-input bg-transparent border-none text-white text-2xl font-bold w-24" value="1240000" step="1000" /></div><div class="text-xs text-green-400"><i class="fas fa-arrow-up"></i> +%12</div></div>
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Toplam Gider</div><div class="text-2xl font-bold"><input type="number" class="edit-input bg-transparent border-none text-white text-2xl font-bold w-24" value="890000" step="1000" /></div><div class="text-xs text-red-400"><i class="fas fa-arrow-up"></i> +%5</div></div>
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Net Kâr</div><div class="text-2xl font-bold text-green-400"><input type="number" class="edit-input bg-transparent border-none text-green-400 text-2xl font-bold w-24" value="350000" step="1000" /></div><div class="text-xs text-green-400"><i class="fas fa-arrow-up"></i> +%18</div></div>
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Alacaklar</div><div class="text-2xl font-bold"><input type="number" class="edit-input bg-transparent border-none text-white text-2xl font-bold w-24" value="210000" step="1000" /></div><div class="text-xs text-yellow-400"><i class="fas fa-clock"></i> 15 gün</div></div>
+                        <div class="bg-card rounded-xl p-4 card-hover"><div class="text-gray-400 text-xs uppercase">Borçlar</div><div class="text-2xl font-bold"><input type="number" class="edit-input bg-transparent border-none text-white text-2xl font-bold w-24" value="180000" step="1000" /></div><div class="text-xs text-yellow-400"><i class="fas fa-clock"></i> 30 gün</div></div>
+                    </div>
+                    <h3 class="text-lg font-semibold flex items-center gap-2 mb-3"><i class="fas fa-th-list text-gold"></i> Tüm Modüller</h3>
+                    <div id="moduleCardsContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-card rounded-xl p-5"><h4 class="font-semibold text-sm uppercase text-gray-400 mb-3">KPI Özet (İlk 6)</h4><div id="kpiSummary" class="space-y-1"></div><button class="ai-assist-btn mt-2" data-module="kpi">AI KPI Analizi</button></div>
+                        <div class="bg-card rounded-xl p-5"><h4 class="font-semibold text-sm uppercase text-gray-400 mb-3">Son Faturalar</h4><table class="w-full text-sm"><thead class="text-xs text-gray-400 border-b border-gray-700"><tr><th class="py-1 text-left">No</th><th class="py-1 text-left">Müşteri</th><th class="py-1 text-right">Tutar</th></tr></thead><tbody><tr><td>F-2026-001</td><td>ABC Tekstil</td><td class="text-right">₺45.200</td></tr><tr><td>F-2026-002</td><td>XY Gıda</td><td class="text-right">₺12.800</td></tr><tr><td>F-2026-003</td><td>Zeta Enerji</td><td class="text-right">₺89.400</td></tr></tbody></table><button class="ai-assist-btn mt-2" data-module="faturalar">AI Fatura Analizi</button></div>
+                    </div>
+                </div>
+
+                <!-- AI CFO (değişiklik yok) -->
+                <div id="module-ai-cfo" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-robot text-gold"></i> AI CFO</h2>
+                    <div class="bg-card rounded-xl p-5 mt-4 space-y-4">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="text-sm text-gray-300">Gemini API Anahtarı:</label>
+                            <input type="password" id="geminiApiKey" placeholder="API anahtarınızı girin" class="flex-1 min-w-[200px] bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                            <button id="saveApiKeyBtn" class="bg-gold text-black px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-400">Kaydet</button>
+                        </div>
+                        <div class="space-y-3 max-h-60 overflow-y-auto">
+                            <div class="flex items-start gap-2"><div class="w-7 h-7 rounded-full bg-gold/20 flex items-center justify-center text-gold text-xs font-bold">AI</div><div class="bg-gray-800/60 p-2.5 rounded-lg">Merhaba Ali Bey, bugün nakit bakiyeniz ₺850.000. Geçen aya göre %8 arttı. Yardımcı olabilir miyim?</div></div>
+                            <div class="flex items-start gap-2"><div class="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">S</div><div class="bg-gray-800/60 p-2.5 rounded-lg">Bu ay kârım neden düştü?</div></div>
+                            <div class="flex items-start gap-2"><div class="w-7 h-7 rounded-full bg-gold/20 flex items-center justify-center text-gold text-xs font-bold">AI</div><div class="bg-gray-800/60 p-2.5 rounded-lg">Pazarlama giderleri %25 arttı, satışlar %8 büyüdü. Kâr marjınız %3.2 düştü.</div></div>
+                        </div>
+                        <div class="border-t border-gray-700 pt-4">
+                            <button id="generateReportBtn" class="bg-gold text-black px-4 py-2 rounded-lg text-sm font-medium hover:bg-yellow-400"><i class="fas fa-file-pen mr-2"></i>YAPAY ZEKA RAPORU OLUŞTUR</button>
+                            <div id="aiReportContainer" class="mt-3"><div id="aiReportContent" class="ai-report-box text-gray-300"><span class="text-gray-500">Rapor oluşturmak için butona tıklayın.</span></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strateji (değişiklik yok) -->
+                <div id="module-strateji" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-chart-line text-gold"></i> Strateji & Senaryo</h2>
+                    <div class="bg-card rounded-xl p-5 mt-4"><p class="text-sm">Satışları %10 artırırsak kâr nasıl değişir? <button class="ml-2 bg-gold text-black px-3 py-1 rounded text-xs">Çalıştır</button></p><button class="ai-assist-btn mt-3" data-module="strateji">AI Strateji Analizi</button></div>
+                </div>
+
+                <!-- Gelir / Gider (değişiklik yok) -->
+                <div id="module-gelir-gider" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-coins text-gold"></i> Gelir / Gider</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-card rounded-xl p-4"><h3 class="font-semibold">Gelirler <button class="ai-assist-btn ml-2" data-module="gelir-gider">AI</button></h3><ul class="text-sm text-gray-300 mt-2"><li class="flex justify-between">Ürün satışları: <input type="number" class="edit-input" value="780000" step="1000" /></li><li class="flex justify-between">Hizmet: <input type="number" class="edit-input" value="320000" step="1000" /></li><li class="flex justify-between">Diğer: <input type="number" class="edit-input" value="140000" step="1000" /></li></ul></div>
+                        <div class="bg-card rounded-xl p-4"><h3 class="font-semibold">Giderler <button class="ai-assist-btn ml-2" data-module="gelir-gider">AI</button></h3><ul class="text-sm text-gray-300 mt-2"><li class="flex justify-between">Personel: <input type="number" class="edit-input" value="350000" step="1000" /></li><li class="flex justify-between">Pazarlama: <input type="number" class="edit-input" value="180000" step="1000" /></li><li class="flex justify-between">Kira: <input type="number" class="edit-input" value="90000" step="1000" /></li><li class="flex justify-between">Diğer: <input type="number" class="edit-input" value="270000" step="1000" /></li></ul></div>
+                    </div>
+                </div>
+
+                <!-- Bütçe (değişiklik yok) -->
+                <div id="module-butce" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-wallet text-gold"></i> Bütçe</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4 overflow-x-auto">
+                        <table class="w-full text-sm"><thead class="text-gray-400 border-b border-gray-700"><tr><th>Departman</th><th>Bütçe</th><th>Gerçekleşen</th><th>Sapma</th></tr></thead><tbody>
+                            <tr><td>Pazarlama</td><td><input type="number" class="edit-input" value="100000" step="1000" /></td><td><input type="number" class="edit-input" value="125000" step="1000" /></td><td class="text-red-400">+₺25.000</td></tr>
+                            <tr><td>Personel</td><td><input type="number" class="edit-input" value="300000" step="1000" /></td><td><input type="number" class="edit-input" value="290000" step="1000" /></td><td class="text-green-400">-₺10.000</td></tr>
+                        </tbody></table>
+                        <button class="ai-assist-btn mt-2" data-module="butce">AI Bütçe Analizi</button>
+                    </div>
+                </div>
+
+                <!-- Nakit Akışı (değişiklik yok) -->
+                <div id="module-nakit-akisi" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-money-bill-wave text-gold"></i> Nakit Akışı</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <p class="text-sm mb-3">30 günlük tahmini nakit: <span class="text-gold font-bold">₺720.000</span></p>
+                        <div class="w-full bg-gray-700 h-2 rounded-full mt-1"><div class="bg-gold h-2 rounded-full" style="width:75%"></div></div>
+                        <h3 class="font-semibold text-md mt-4 mb-2 flex items-center gap-2"><i class="fas fa-table text-gold"></i> Aylık Nakit Akış Tablosu</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm cashflow-table">
+                                <thead><tr><th>Ay</th><th class="text-right">Gelen</th><th class="text-right">Giden</th><th class="text-right">Net</th><th class="text-right">Bakiye</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Ocak</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="320000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="280000" step="1000" /></td><td class="text-right text-green-400">+₺40.000</td><td class="text-right">₺420.000</td></tr>
+                                    <tr><td>Şubat</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="350000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="300000" step="1000" /></td><td class="text-right text-green-400">+₺50.000</td><td class="text-right">₺470.000</td></tr>
+                                    <tr><td>Mart</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="380000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="310000" step="1000" /></td><td class="text-right text-green-400">+₺70.000</td><td class="text-right">₺540.000</td></tr>
+                                    <tr><td>Nisan</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="410000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="340000" step="1000" /></td><td class="text-right text-green-400">+₺70.000</td><td class="text-right">₺610.000</td></tr>
+                                    <tr><td>Mayıs</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="440000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="360000" step="1000" /></td><td class="text-right text-green-400">+₺80.000</td><td class="text-right">₺690.000</td></tr>
+                                    <tr><td>Haziran</td><td class="text-right text-green-400"><input type="number" class="edit-input" value="470000" step="1000" /></td><td class="text-right text-red-400"><input type="number" class="edit-input" value="390000" step="1000" /></td><td class="text-right text-green-400">+₺80.000</td><td class="text-right">₺770.000</td></tr>
+                                    <tr class="total"><td><strong>Toplam</strong></td><td class="text-right"><strong>₺2.370.000</strong></td><td class="text-right"><strong>₺1.980.000</strong></td><td class="text-right"><strong>+₺390.000</strong></td><td class="text-right"><strong>₺770.000</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button class="ai-assist-btn mt-2" data-module="nakit-akisi">AI Nakit Analizi</button>
+                    </div>
+                </div>
+
+                <!-- Banka & Kasa (değişiklik yok) -->
+                <div id="module-banka-kasa" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-university text-gold"></i> Banka & Kasa</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-card rounded-xl p-4"><h3 class="font-semibold">Bankalar <button class="ai-assist-btn ml-2" data-module="banka-kasa">AI</button></h3><ul class="text-sm text-gray-300 mt-2"><li class="flex justify-between">İş Bankası: <input type="number" class="edit-input" value="450000" step="1000" /></li><li class="flex justify-between">Garanti: <input type="number" class="edit-input" value="300000" step="1000" /></li></ul></div>
+                        <div class="bg-card rounded-xl p-4"><h3 class="font-semibold">Kasalar</h3><ul class="text-sm text-gray-300 mt-2"><li class="flex justify-between">Ana Kasa: <input type="number" class="edit-input" value="85000" step="1000" /></li><li class="flex justify-between">Şube Kasa: <input type="number" class="edit-input" value="15000" step="1000" /></li></ul></div>
+                    </div>
+                </div>
+
+                <!-- Faturalar (değişiklik yok) -->
+                <div id="module-faturalar" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-file-invoice text-gold"></i> Faturalar</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4 overflow-x-auto">
+                        <table class="w-full text-sm"><thead class="text-gray-400 border-b border-gray-700"><tr><th>No</th><th>Müşteri</th><th>Tutar</th><th>Durum</th></tr></thead><tbody>
+                            <tr><td>F-2026-001</td><td>ABC Tekstil</td><td>₺45.200</td><td><span class="bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">Ödendi</span></td></tr>
+                            <tr><td>F-2026-002</td><td>XY Gıda</td><td>₺12.800</td><td><span class="bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full">Bekliyor</span></td></tr>
+                            <tr><td>F-2026-003</td><td>Zeta Enerji</td><td>₺89.400</td><td><span class="bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full">Gecikti</span></td></tr>
+                        </tbody></table>
+                        <button class="ai-assist-btn mt-2" data-module="faturalar">AI Fatura Analizi</button>
+                    </div>
+                </div>
+
+                <!-- ===== MUHASEBE (bilgiler değiştirilebilir) ===== -->
+                <div id="module-muhasebe" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-balance-scale text-gold"></i> Muhasebe</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-card rounded-xl p-5">
+                            <h3 class="font-semibold text-md flex items-center gap-2"><i class="fas fa-file-invoice text-gold"></i> Bilanço <button class="ai-assist-btn ml-2" data-module="muhasebe">AI</button></h3>
+                            <div class="mt-3 overflow-x-auto">
+                                <table class="w-full text-sm accounting-table">
+                                    <thead><tr><th>AKTİFLER</th><th class="text-right">Tutar</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Dönen Varlıklar</td><td class="text-right"><input type="number" class="edit-input" value="520000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Kasa</td><td class="text-right"><input type="number" class="edit-input" value="85000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Banka</td><td class="text-right"><input type="number" class="edit-input" value="380000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Alacaklar</td><td class="text-right"><input type="number" class="edit-input" value="210000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Stok</td><td class="text-right"><input type="number" class="edit-input" value="420000" step="1000" /></td></tr>
+                                        <tr><td>Duran Varlıklar</td><td class="text-right"><input type="number" class="edit-input" value="1100000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Gayrimenkul</td><td class="text-right"><input type="number" class="edit-input" value="770000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Araçlar</td><td class="text-right"><input type="number" class="edit-input" value="180000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Demirbaşlar</td><td class="text-right"><input type="number" class="edit-input" value="150000" step="1000" /></td></tr>
+                                        <tr class="total"><td><strong>TOPLAM AKTİF</strong></td><td class="text-right"><strong>₺1.620.000</strong></td></tr>
+                                    </tbody>
+                                </table>
+                                <table class="w-full text-sm accounting-table mt-4">
+                                    <thead><tr><th>PASİFLER</th><th class="text-right">Tutar</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Kısa Vadeli Borçlar</td><td class="text-right"><input type="number" class="edit-input" value="310000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Tedarikçi</td><td class="text-right"><input type="number" class="edit-input" value="180000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Vergi</td><td class="text-right"><input type="number" class="edit-input" value="85000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Kredi Kartı</td><td class="text-right"><input type="number" class="edit-input" value="45000" step="1000" /></td></tr>
+                                        <tr><td>Uzun Vadeli Borçlar</td><td class="text-right"><input type="number" class="edit-input" value="420000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- Banka Kredileri</td><td class="text-right"><input type="number" class="edit-input" value="420000" step="1000" /></td></tr>
+                                        <tr><td>Özsermaye</td><td class="text-right"><input type="number" class="edit-input" value="890000" step="1000" /></td></tr>
+                                        <tr class="total"><td><strong>TOPLAM PASİF</strong></td><td class="text-right"><strong>₺1.620.000</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-card rounded-xl p-5">
+                            <h3 class="font-semibold text-md flex items-center gap-2"><i class="fas fa-chart-line text-gold"></i> Gelir Tablosu</h3>
+                            <div class="mt-3 overflow-x-auto">
+                                <table class="w-full text-sm accounting-table">
+                                    <thead><tr><th>GELİR TABLOSU</th><th class="text-right">Tutar</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Brüt Satışlar</td><td class="text-right"><input type="number" class="edit-input" value="1400000" step="1000" /></td></tr>
+                                        <tr><td class="pl-4">- İndirimler</td><td class="text-right"><input type="number" class="edit-input" value="160000" step="1000" /></td></tr>
+                                        <tr><td><strong>Net Satışlar</strong></td><td class="text-right"><strong>₺1.240.000</strong></td></tr>
+                                        <tr><td>- Satış Maliyeti</td><td class="text-right"><input type="number" class="edit-input" value="680000" step="1000" /></td></tr>
+                                        <tr class="total"><td><strong>Brüt Kâr</strong></td><td class="text-right"><strong>₺560.000</strong></td></tr>
+                                        <tr><td>Operasyonel Giderler</td><td class="text-right"><input type="number" class="edit-input" value="280000" step="1000" /></td></tr>
+                                        <tr><td><strong>EBITDA</strong></td><td class="text-right"><strong>₺280.000</strong></td></tr>
+                                        <tr><td>- Amortisman</td><td class="text-right"><input type="number" class="edit-input" value="45000" step="1000" /></td></tr>
+                                        <tr><td>- Finansman Gideri</td><td class="text-right"><input type="number" class="edit-input" value="25000" step="1000" /></td></tr>
+                                        <tr><td>- Vergi</td><td class="text-right"><input type="number" class="edit-input" value="40000" step="1000" /></td></tr>
+                                        <tr class="total"><td><strong>Net Kâr</strong></td><td class="text-right"><strong>₺170.000</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== SATIŞ (detaylı) ===== -->
+                <div id="module-satis" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-shopping-cart text-gold"></i> Satış Yönetimi</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Son Siparişler</h3><button class="ai-assist-btn" data-module="satis">AI Satış Analizi</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Sipariş No</th><th>Müşteri</th><th class="text-right">Tutar</th><th>Durum</th><th>Kanal</th><th>Tarih</th></tr></thead>
+                                <tbody>
+                                    <tr><td>#S-1001</td><td>Ali Tekstil</td><td class="text-right">₺15.200</td><td><span class="bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">Teslim</span></td><td>Mağaza</td><td>12.08.2026</td></tr>
+                                    <tr><td>#S-1002</td><td>Ayşe Gıda</td><td class="text-right">₺8.400</td><td><span class="bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full">Hazırlanıyor</span></td><td>E-ticaret</td><td>14.08.2026</td></tr>
+                                    <tr><td>#S-1003</td><td>Mehmet Enerji</td><td class="text-right">₺32.000</td><td><span class="bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">Beklemede</span></td><td>B2B</td><td>15.08.2026</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Bugünkü Satış</span><br><span class="text-gold font-bold">₺18.400</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Aylık Satış</span><br><span class="text-gold font-bold">₺420.000</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Ort. Sepet</span><br><span class="text-gold font-bold">₺1.850</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== SATIN ALMA (detaylı) ===== -->
+                <div id="module-satinalma" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-truck text-gold"></i> Satın Alma</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Tedarikçi Siparişleri</h3><button class="ai-assist-btn" data-module="satinalma">AI Satın Alma</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Sipariş No</th><th>Tedarikçi</th><th class="text-right">Tutar</th><th>Durum</th><th>Teslim Tarihi</th><th>Ödeme Durumu</th></tr></thead>
+                                <tbody>
+                                    <tr><td>#PO-001</td><td>Hammadde Ltd.</td><td class="text-right">₺45.000</td><td><span class="bg-green-500/20 text-green-400">Teslim</span></td><td>10.08.2026</td><td><span class="text-green-400">Ödendi</span></td></tr>
+                                    <tr><td>#PO-002</td><td>Ambalaj A.Ş.</td><td class="text-right">₺12.300</td><td><span class="bg-yellow-500/20 text-yellow-400">Yolda</span></td><td>05.09.2026</td><td><span class="text-yellow-400">Bekliyor</span></td></tr>
+                                    <tr><td>#PO-003</td><td>Lojistik Koop.</td><td class="text-right">₺8.700</td><td><span class="bg-blue-500/20 text-blue-400">Onaylandı</span></td><td>12.09.2026</td><td><span class="text-blue-400">Onaylandı</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== STOK & DEPO (detaylı) ===== -->
+                <div id="module-stok-depo" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-boxes text-gold"></i> Stok & Depo Yönetimi</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Stok Listesi</h3><button class="ai-assist-btn" data-module="stok-depo">AI Stok Analizi</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Ürün</th><th>Kategori</th><th class="text-right">Miktar</th><th>Kritik Seviye</th><th>Depo</th><th>Birim Fiyat (₺)</th><th>Toplam Değer</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Zeytinyağı 1L</td><td>Gıda</td><td class="text-right">120</td><td><span class="text-green-400">Yeterli</span></td><td>Ana Depo</td><td class="text-right">35</td><td class="text-right">₺4.200</td></tr>
+                                    <tr><td>Bal 500g</td><td>Gıda</td><td class="text-right">45</td><td><span class="text-yellow-400">Kritik</span></td><td>Ana Depo</td><td class="text-right">85</td><td class="text-right">₺3.825</td></tr>
+                                    <tr><td>Ceviz İçi</td><td>Kuruyemiş</td><td class="text-right">18</td><td><span class="text-red-400">Stok Bitti</span></td><td>Soğuk Depo</td><td class="text-right">45</td><td class="text-right">₺810</td></tr>
+                                    <tr><td>Kuru Kayısı</td><td>Kuruyemiş</td><td class="text-right">32</td><td><span class="text-yellow-400">Kritik</span></td><td>Soğuk Depo</td><td class="text-right">40</td><td class="text-right">₺1.280</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Toplam Stok Değeri</span><br><span class="text-gold font-bold">₺10.115</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Depo Kapasite</span><br><span class="text-gold font-bold">%72</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Kritik Ürün Sayısı</span><br><span class="text-gold font-bold">3</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ÜRETİM (detaylı) ===== -->
+                <div id="module-uretim" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-industry text-gold"></i> Üretim Yönetimi</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Üretim Emirleri</h3><button class="ai-assist-btn" data-module="uretim">AI Üretim</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Emir No</th><th>Ürün</th><th class="text-right">Miktar</th><th>Durum</th><th>Tarih</th><th class="text-right">Maliyet (₺)</th><th>Fire Oranı</th></tr></thead>
+                                <tbody>
+                                    <tr><td>#U-001</td><td>Zeytinyağı</td><td class="text-right">500 L</td><td><span class="bg-green-500/20 text-green-400">Tamamlandı</span></td><td>15.08.2026</td><td class="text-right">17.500</td><td>%2</td></tr>
+                                    <tr><td>#U-002</td><td>Bal</td><td class="text-right">200 kg</td><td><span class="bg-yellow-500/20 text-yellow-400">Devam</span></td><td>20.08.2026</td><td class="text-right">8.400</td><td>%3</td></tr>
+                                    <tr><td>#U-003</td><td>Pekmez</td><td class="text-right">150 L</td><td><span class="bg-blue-500/20 text-blue-400">Planlandı</span></td><td>25.08.2026</td><td class="text-right">6.750</td><td>%1,5</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Aylık Üretim</span><br><span class="text-gold font-bold">850 L/kg</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Ort. Fire Oranı</span><br><span class="text-gold font-bold">%2,2</span></div>
+                            <div class="bg-[#0b1120] p-2 rounded"><span class="text-gray-400">Toplam Maliyet</span><br><span class="text-gold font-bold">₺32.650</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== CRM (detaylı) ===== -->
+                <div id="module-crm" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-users text-gold"></i> CRM</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Müşteri Listesi</h3><button class="ai-assist-btn" data-module="crm">AI CRM</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Müşteri</th><th>Segment</th><th class="text-right">Toplam Harcama</th><th>Son İletişim</th><th>Durum</th></tr></thead>
+                                <tbody>
+                                    <tr><td>ABC Tekstil</td><td>Kurumsal</td><td class="text-right">₺125.000</td><td>12.08.2026</td><td><span class="text-green-400">Aktif</span></td></tr>
+                                    <tr><td>XY Gıda</td><td>KOBİ</td><td class="text-right">₺42.000</td><td>10.08.2026</td><td><span class="text-yellow-400">Riskli</span></td></tr>
+                                    <tr><td>Zeta Enerji</td><td>Kurumsal</td><td class="text-right">₺210.000</td><td>08.08.2026</td><td><span class="text-green-400">Aktif</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== PERSONEL (detaylı) ===== -->
+                <div id="module-personel" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-user-tie text-gold"></i> Personel</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Çalışan Listesi</h3><button class="ai-assist-btn" data-module="personel">AI Personel</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Ad Soyad</th><th>Departman</th><th>Pozisyon</th><th>Maaş</th><th>İzin (Gün)</th><th>Performans</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Ahmet Yılmaz</td><td>Satış</td><td>Satış Müdürü</td><td>₺18.000</td><td>3</td><td><span class="text-green-400">Yüksek</span></td></tr>
+                                    <tr><td>Elif Demir</td><td>Pazarlama</td><td>Uzman</td><td>₺12.500</td><td>2</td><td><span class="text-yellow-400">Orta</span></td></tr>
+                                    <tr><td>Mehmet Can</td><td>Finans</td><td>Muhasebeci</td><td>₺14.000</td><td>0</td><td><span class="text-green-400">Yüksek</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== PROJELER (detaylı) ===== -->
+                <div id="module-projeler" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-tasks text-gold"></i> Projeler</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex justify-between items-center"><h3 class="font-semibold">Aktif Projeler</h3><button class="ai-assist-btn" data-module="projeler">AI Proje</button></div>
+                        <div class="overflow-x-auto mt-2">
+                            <table class="w-full text-sm operation-table">
+                                <thead><tr><th>Proje</th><th>Yönetici</th><th>Bütçe</th><th>Durum</th><th>İlerleme</th><th>Risk</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Yeni Ürün Geliştirme</td><td>Ahmet Y.</td><td>₺150.000</td><td><span class="bg-yellow-500/20 text-yellow-400">Devam</span></td><td>%65</td><td><span class="text-yellow-400">Orta</span></td></tr>
+                                    <tr><td>Dijital Dönüşüm</td><td>Elif D.</td><td>₺200.000</td><td><span class="bg-blue-500/20 text-blue-400">Başlangıç</span></td><td>%20</td><td><span class="text-green-400">Düşük</span></td></tr>
+                                    <tr><td>Yurt Dışı Açılım</td><td>Mehmet C.</td><td>₺350.000</td><td><span class="bg-green-500/20 text-green-400">Tamamlandı</span></td><td>%100</td><td><span class="text-green-400">Düşük</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market (WhatsApp ile satın al) -->
+                <div id="module-market" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-store text-gold"></i> Market – Doğal Ürünler</h2>
+                    <p class="text-gray-400 mb-4">20 adet doğal ve organik ürün · <span class="text-gold">WhatsApp ile sipariş verin</span></p>
+                    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+                </div>
+
+                <!-- ===== AltınEV (genişletilmiş) ===== -->
+                <div id="module-helal" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-star-and-crescent text-gold"></i> AltınEV Katılım Finans & Varlık Yönetimi</h2>
+                    <div class="bg-card rounded-xl p-4 mb-4">
+                        <h3 class="font-semibold text-md flex items-center gap-2"><i class="fas fa-info-circle text-gold"></i> AltınEV Modeli</h3>
+                        <p class="text-sm text-gray-300">Faizsiz, şeffaf ve güvenli konut edinme modeli. Kooperatif mantığıyla işler. Helal sertifikalı yatırım araçları ile portföy yönetimi.</p>
+                    </div>
+                    <div class="bg-card rounded-xl p-4 mb-4 border border-gold/30">
+                        <h3 class="font-semibold text-md flex items-center gap-2"><i class="fas fa-handshake text-gold"></i> Kooperatif Sistemi</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                            <div class="coop-item"><strong>Yapı:</strong> Ortak mülkiyet, kar amacı gütmeyen dayanışma.</div>
+                            <div class="coop-item"><strong>Sermaye:</strong> Peşinat + taksit (faizsiz).</div>
+                            <div class="coop-item"><strong>Yönetim:</strong> 5 kişilik yönetim kurulu denetimi.</div>
+                            <div class="coop-item"><strong>Devir:</strong> Hisseler üye veya kooperatif onayı ile devredilebilir.</div>
+                        </div>
+                    </div>
+
+                    <!-- YENİ: İMC Ortak Yatırım, Araç Depo & Kiralama, Varlık Yönetimi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-card rounded-xl p-4 border border-gold/30">
+                            <h4 class="font-semibold flex items-center gap-2"><i class="fas fa-hand-holding-usd text-gold"></i> İMC Ortak Yatırım</h4>
+                            <ul class="text-sm text-gray-300 mt-2 list-disc list-inside">
+                                <li>Gayrimenkul projelerine ortaklık</li>
+                                <li>Kâr paylaşımı (helal çerçeve)</li>
+                                <li>Minimum katılım ₺100.000</li>
+                                <li>Vade: 12-36 ay</li>
+                            </ul>
+                            <button class="ai-assist-btn mt-2" data-module="helal">AI Yatırım Danışmanı</button>
+                        </div>
+                        <div class="bg-card rounded-xl p-4 border border-gold/30">
+                            <h4 class="font-semibold flex items-center gap-2"><i class="fas fa-car text-gold"></i> Araç Depo & Kiralama</h4>
+                            <ul class="text-sm text-gray-300 mt-2 list-disc list-inside">
+                                <li>Filo yönetimi (15 araç)</li>
+                                <li>Depo kapasitesi: 50 araç</li>
+                                <li>Günlük, aylık kiralama</li>
+                                <li>Sigorta ve bakım hizmeti</li>
+                            </ul>
+                            <button class="ai-assist-btn mt-2" data-module="helal">AI Kiralama Analizi</button>
+                        </div>
+                        <div class="bg-card rounded-xl p-4 border border-gold/30">
+                            <h4 class="font-semibold flex items-center gap-2"><i class="fas fa-chart-pie text-gold"></i> Varlık Yönetimi</h4>
+                            <ul class="text-sm text-gray-300 mt-2 list-disc list-inside">
+                                <li>Portföy optimizasyonu</li>
+                                <li>Risk analizi (VaR, Sharpe)</li>
+                                <li>Varlık dağılımı önerileri</li>
+                                <li>Periyodik raporlama</li>
+                            </ul>
+                            <button class="ai-assist-btn mt-2" data-module="helal">AI Varlık Yönetimi</button>
+                        </div>
+                    </div>
+
+                    <h3 class="font-semibold text-md flex items-center gap-2 mt-4"><i class="fas fa-building text-gold"></i> AltınEV Konutları</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
+                        <div class="property-card"><img src="https://via.placeholder.com/400x140?text=AltinEV+Konut+1" alt="Konut" /><h4 class="font-semibold mt-2">Nilüfer Görükle</h4><p class="text-sm text-gray-400">2+1, 85 m²</p><p class="text-gold font-bold">₺1.250.000</p><p class="text-xs text-green-400"><i class="fas fa-check-circle"></i> 120 Ay Taksit</p></div>
+                        <div class="property-card"><img src="https://via.placeholder.com/400x140?text=AltinEV+Konut+2" alt="Konut" /><h4 class="font-semibold mt-2">Osmangazi Merkez</h4><p class="text-sm text-gray-400">3+1, 120 m²</p><p class="text-gold font-bold">₺1.850.000</p><p class="text-xs text-green-400"><i class="fas fa-check-circle"></i> 500 Bin Peşin</p></div>
+                        <div class="property-card"><img src="https://via.placeholder.com/400x140?text=AltinEV+Konut+3" alt="Konut" /><h4 class="font-semibold mt-2">Nilüfer Dumlupınar</h4><p class="text-sm text-gray-400">2+1, 90 m²</p><p class="text-gold font-bold">₺1.100.000</p><p class="text-xs text-green-400"><i class="fas fa-check-circle"></i> Hemen Otur</p></div>
+                    </div>
+
+                    <!-- Yatırım Portföyü -->
+                    <div class="bg-card rounded-xl p-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-md flex items-center gap-2"><i class="fas fa-coins text-gold"></i> Yatırım Portföyü</h3>
+                            <span class="text-sm bg-gold/20 text-gold px-3 py-1 rounded-full">Toplam: ₺1.850.000</span>
+                        </div>
+                        <div id="portfolioTableWrap" class="overflow-x-auto">
+                            <table class="w-full text-sm portfolio-table" id="portfolioTable">
+                                <thead><tr><th>Varlık</th><th>Tür</th><th class="text-right">Değer</th><th class="text-right">Getiri</th><th class="text-center">İşlem</th></tr></thead>
+                                <tbody id="portfolioBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 flex gap-2 flex-wrap">
+                            <input type="text" id="newAssetName" placeholder="Varlık adı" class="bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white flex-1 min-w-[100px]" />
+                            <input type="text" id="newAssetType" placeholder="Tür" class="bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white flex-1 min-w-[80px]" />
+                            <input type="number" id="newAssetValue" placeholder="Değer (₺)" class="bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white w-28" />
+                            <button id="addAssetBtn" class="bg-gold text-black px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-400">Ekle</button>
+                        </div>
+                        <button class="ai-assist-btn mt-2" data-module="helal">AI Portföy Analizi</button>
+                    </div>
+                </div>
+
+                <!-- Pazarlama (değişiklik yok) -->
+                <div id="module-pazarlama" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-bullhorn text-gold"></i> Pazarlama</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">Kampanya performansı, reklam harcamaları ve ROAS. <button class="ai-assist-btn ml-2" data-module="pazarlama">AI Pazarlama Analizi</button></div>
+                </div>
+
+                <!-- KPI (değişiklik yok) -->
+                <div id="module-kpi" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-chart-pie text-gold"></i> KPI Göstergeleri (20)</h2>
+                    <div id="kpiFullList" class="bg-card rounded-xl p-4 mt-4 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                    <button class="ai-assist-btn mt-2" data-module="kpi">AI KPI Detaylı Analiz</button>
+                </div>
+
+                <!-- Raporlar (değişiklik yok) -->
+                <div id="module-raporlar" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-file-alt text-gold"></i> Raporlar</h2>
+                    <div class="bg-card rounded-xl p-4 mt-4">Günlük, haftalık, aylık raporlar oluşturun ve dışa aktarın. <button class="ai-assist-btn ml-2" data-module="raporlar">AI Rapor Özeti</button></div>
+                </div>
+
+                <!-- ===== LONGEVITY (42 belirteç + detaylı yaşam/beslenme önerileri) ===== -->
+                <div id="module-longevity" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-heartbeat text-gold"></i> Longevity Koçluk – Yaşam Tarzı & Beslenme Önerileri</h2>
+                    <div class="bg-card rounded-xl p-4 mb-4">
+                        <h3 class="font-semibold flex items-center gap-2"><i class="fas fa-flask text-gold"></i> 42 Biyobelirteç ve Kişiselleştirilmiş Öneriler</h3>
+                        <div id="biomarkerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 mt-2 text-sm max-h-[600px] overflow-y-auto"></div>
+                        <button class="ai-assist-btn mt-3" data-module="longevity">AI Kişisel Sağlık Önerisi</button>
+                    </div>
+                </div>
+
+                <!-- Liderlik & Mentörlük (değişiklik yok) -->
+                <div id="module-mentorship" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-handshake text-gold"></i> Liderlik & Mentörlük</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-chess-king"></i></div><h4 class="font-semibold">CEO Liderlik</h4><p class="text-xs text-gray-400">Vizyon, ekip, kriz</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-file-invoice-dollar"></i></div><h4 class="font-semibold">CFO Danışmanlığı</h4><p class="text-xs text-gray-400">Nakit, yatırım, strateji</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-rocket"></i></div><h4 class="font-semibold">Girişimcilik</h4><p class="text-xs text-gray-400">Startup, yatırımcı</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-fire"></i></div><h4 class="font-semibold">FIRE Danışmanlığı</h4><p class="text-xs text-gray-400">Finansal bağımsızlık</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-users"></i></div><h4 class="font-semibold">Kurumsal Yönetişim</h4><p class="text-xs text-gray-400">Etik, uyum, risk</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                        <div class="mentor-card"><div class="icon-circle"><i class="fas fa-globe"></i></div><h4 class="font-semibold">Uluslararası</h4><p class="text-xs text-gray-400">İhracat, genişleme</p><button class="ai-assist-btn mt-2" data-module="mentorship">AI</button></div>
+                    </div>
+                </div>
+
+                <!-- FIRE (değişiklik yok) -->
+                <div id="module-fire" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-fire text-gold"></i> Finansal Özgürlük (FIRE)</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-card rounded-xl p-5 text-center"><p class="text-sm text-gray-400">FIRE Numaranız (25x)</p><div class="fire-number">₺6.250.000</div><p class="text-xs text-gray-500">Yıllık ₺250.000 × 25</p><button class="ai-assist-btn mt-2" data-module="fire">AI FIRE Hesaplama</button></div>
+                        <div class="bg-card rounded-xl p-5 text-center"><p class="text-sm text-gray-400">Tasarruf Oranı</p><div class="text-3xl font-bold text-green-400">%65</div><p class="text-xs text-gray-500">Hedef: %70</p></div>
+                    </div>
+                    <div class="bg-card rounded-xl p-4 mb-4"><h3 class="font-semibold flex items-center gap-2"><i class="fas fa-chart-line text-gold"></i> Projeksiyon</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2 text-center text-sm"><div><span class="text-gray-400">Hedef Tarih</span><br><span class="font-bold text-gold">2040</span></div><div><span class="text-gray-400">Aylık Pasif Gelir</span><br><span class="font-bold text-gold">₺25.000</span></div><div><span class="text-gray-400">Mevcut Portföy</span><br><span class="font-bold text-gold">₺1.850.000</span></div><div><span class="text-gray-400">Yıllık Getiri</span><br><span class="font-bold text-gold">%7</span></div></div></div>
+                    <div class="bg-card rounded-xl p-4 border border-gold/30"><h3 class="font-semibold flex items-center gap-2"><i class="fas fa-hand-holding-usd text-gold"></i> FIRE Danışmanlığı</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 text-sm"><div class="bg-[#0b1120] p-3 rounded-lg text-center"><i class="fas fa-calculator text-gold"></i><br>Simülasyon</div><div class="bg-[#0b1120] p-3 rounded-lg text-center"><i class="fas fa-chart-pie text-gold"></i><br>Portföy Optimizasyonu</div><div class="bg-[#0b1120] p-3 rounded-lg text-center"><i class="fas fa-wallet text-gold"></i><br>Emeklilik Planlaması</div></div></div>
+                </div>
+
+                <!-- Danışmanlık Paketleri (WhatsApp) -->
+                <div id="module-danismanlik-paketleri" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-briefcase text-gold"></i> Danışmanlık Paketleri</h2>
+                    <p class="text-gray-400 mb-3">10 özel paket · <span class="text-gold">WhatsApp ile satın alın</span></p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-4" id="consultancyPackages"></div>
+                </div>
+
+                <!-- Kullanıcı Paketleri -->
+                <div id="module-paketler" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-crown text-gold"></i> Kullanıcı Paketleri</h2>
+                    <div class="flex justify-center my-4">
+                        <div class="subscription-toggle" id="subscriptionToggle">
+                            <button id="monthlyTab" class="active">Aylık</button>
+                            <button id="yearlyTab">Yıllık (%20 İndirim)</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4" id="packageContainer"></div>
+                </div>
+
+                <!-- Yönetim -->
+                <div id="module-yonetim" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-cogs text-gold"></i> Yönetim Paneli</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-card rounded-xl p-5">
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-cube text-gold"></i> Modül Yönetimi</h3>
+                            <div id="moduleManagementList" class="mt-3 space-y-2"></div>
+                            <div class="mt-4 flex gap-2">
+                                <input type="text" id="newModuleName" placeholder="Yeni modül adı" class="flex-1 bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                                <input type="text" id="newModuleIcon" placeholder="icon (fa-...)" class="flex-1 bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                                <button id="addModuleBtn" class="bg-gold text-black px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-400">Ekle</button>
+                            </div>
+                        </div>
+                        <div class="bg-card rounded-xl p-5">
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-box text-gold"></i> Ürün Yönetimi</h3>
+                            <div id="productManagementList" class="mt-3 space-y-2 max-h-60 overflow-y-auto"></div>
+                            <div class="mt-4 grid grid-cols-2 gap-2">
+                                <input type="text" id="newProductName" placeholder="Ürün adı" class="col-span-2 bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                                <input type="number" id="newProductPrice" placeholder="Fiyat (₺)" class="bg-[#0b1120] border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                                <button id="addProductBtn" class="bg-gold text-black px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-400">Ekle</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ayarlar -->
+                <div id="module-ayarlar" class="module-content">
+                    <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-cog text-gold"></i> Ayarlar & Dosya Yönetimi</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-card rounded-xl p-4"><h3 class="font-semibold flex items-center gap-2"><i class="fas fa-sliders-h text-gold"></i> Genel Ayarlar</h3><p class="text-sm text-gray-400 mt-2">Rol yetkilendirmeleri, şirket bilgileri ve tercihler burada düzenlenir.</p><button class="ai-assist-btn mt-2" data-module="ayarlar">AI Ayarlar Asistanı</button></div>
+                        <div class="bg-card rounded-xl p-4">
+                            <h3 class="font-semibold flex items-center gap-2"><i class="fas fa-upload text-gold"></i> Belge & Foto Yükleme</h3>
+                            <div class="file-drop-zone mt-3" id="fileDropArea"><i class="fas fa-cloud-upload-alt text-3xl text-gray-500"></i><p class="text-sm text-gray-400 mt-2">Dosyaları buraya sürükleyin veya tıklayarak seçin</p><input type="file" id="fileUploadInput" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" /><button onclick="document.getElementById('fileUploadInput').click()" class="mt-3 bg-gold text-black px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-400"><i class="fas fa-folder-open mr-1"></i> Dosya Seç</button></div>
+                            <div id="uploadedFilesList" class="mt-3 space-y-1 max-h-40 overflow-y-auto text-sm"><p class="text-gray-500">Yüklenen dosyalar burada listelenecek.</p></div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- ===== FOOTER ===== -->
+            <footer class="border-t border-gray-800 bg-[#0f172a] px-6 py-4 text-sm text-gray-400 mt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-gold font-semibold">CFO:</span> Orhan Boyraz
+                        <span class="hidden sm:inline">|</span>
+                        <span><i class="fas fa-phone-alt mr-1"></i> 0540 966 6602</span>
+                        <span class="hidden sm:inline">|</span>
+                        <span><i class="fas fa-envelope mr-1"></i> orhanboyraz0216@gmail.com</span>
+                        <span class="hidden sm:inline">|</span>
+                        <span><i class="fas fa-map-marker-alt mr-1"></i> Nilüfer / Bursa</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <a href="#" class="hover:text-gold transition"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="hover:text-gold transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="hover:text-gold transition"><i class="fab fa-instagram"></i></a>
+                        <span class="text-xs">© 2026 Business OS.AI</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div><!-- /lg:ml-64 -->
+    </div><!-- /mainApp -->
+
+    <!-- ===== WHATSAPP FLOAT ===== -->
+    <a href="https://wa.me/905409666602?text=Merhaba,%20Business%20OS.AI%20hakkında%20bilgi%20almak%20istiyorum." target="_blank" class="whatsapp-float" title="WhatsApp ile satış danışmanına ulaşın">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ===== LOGIN =====
+        const loginOverlay = document.getElementById('loginOverlay');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('loginPassword').value;
+            if (pwd === 'admin123') {
+                loginOverlay.style.display = 'none';
+                mainApp.classList.remove('hidden');
+                initApp();
+            } else {
+                loginError.classList.remove('hidden');
+                setTimeout(() => loginError.classList.add('hidden'), 3000);
+            }
+        });
+
+        // ===== VERİ =====
+        const defaultModules = [
+            { id: 'dashboard', name: 'Dashboard', icon: 'fa-th-large', active: true },
+            { id: 'ai-cfo', name: 'AI CFO', icon: 'fa-robot', active: true },
+            { id: 'strateji', name: 'Strateji', icon: 'fa-chart-line', active: true },
+            { id: 'gelir-gider', name: 'Gelir / Gider', icon: 'fa-coins', active: true },
+            { id: 'butce', name: 'Bütçe', icon: 'fa-wallet', active: true },
+            { id: 'nakit-akisi', name: 'Nakit Akışı', icon: 'fa-money-bill-wave', active: true },
+            { id: 'banka-kasa', name: 'Banka & Kasa', icon: 'fa-university', active: true },
+            { id: 'faturalar', name: 'Faturalar', icon: 'fa-file-invoice', active: true },
+            { id: 'muhasebe', name: 'Muhasebe', icon: 'fa-balance-scale', active: true },
+            { id: 'satis', name: 'Satış', icon: 'fa-shopping-cart', active: true },
+            { id: 'satinalma', name: 'Satın Alma', icon: 'fa-truck', active: true },
+            { id: 'stok-depo', name: 'Stok & Depo', icon: 'fa-boxes', active: true },
+            { id: 'uretim', name: 'Üretim', icon: 'fa-industry', active: true },
+            { id: 'crm', name: 'CRM', icon: 'fa-users', active: true },
+            { id: 'personel', name: 'Personel', icon: 'fa-user-tie', active: true },
+            { id: 'projeler', name: 'Projeler', icon: 'fa-tasks', active: true },
+            { id: 'market', name: 'Market', icon: 'fa-store', active: true },
+            { id: 'helal', name: 'AltınEV', icon: 'fa-star-and-crescent', active: true },
+            { id: 'longevity', name: 'Longevity Koçluk', icon: 'fa-heartbeat', active: true },
+            { id: 'mentorship', name: 'Liderlik & Mentörlük', icon: 'fa-handshake', active: true },
+            { id: 'fire', name: 'Finansal Özgürlük', icon: 'fa-fire', active: true },
+            { id: 'danismanlik-paketleri', name: 'Danışmanlık Paketleri', icon: 'fa-briefcase', active: true },
+            { id: 'pazarlama', name: 'Pazarlama', icon: 'fa-bullhorn', active: true },
+            { id: 'kpi', name: 'KPI', icon: 'fa-chart-pie', active: true },
+            { id: 'raporlar', name: 'Raporlar', icon: 'fa-file-alt', active: true },
+            { id: 'paketler', name: 'Kullanıcı Paketleri', icon: 'fa-crown', active: true },
+            { id: 'yonetim', name: 'Yönetim', icon: 'fa-cogs', active: true },
+            { id: 'ayarlar', name: 'Ayarlar', icon: 'fa-cog', active: true }
+        ];
+
+        let modules = JSON.parse(localStorage.getItem('altinev_modules')) || defaultModules;
+
+        const defaultProducts = [
+            { id: 1, name: 'Doğal Sızma Zeytinyağı 1L', price: 120 },
+            { id: 2, name: 'Organik Bal 500g', price: 85 },
+            { id: 3, name: 'Ceviz İçi 250g', price: 45 },
+            { id: 4, name: 'Badem 200g', price: 30 },
+            { id: 5, name: 'Kuru Kayısı 500g', price: 40 },
+            { id: 6, name: 'Kuru İncir 500g', price: 35 },
+            { id: 7, name: 'Pekmez 700ml', price: 50 },
+            { id: 8, name: 'Nar Ekşisi 500ml', price: 25 },
+            { id: 9, name: 'Sumak 100g', price: 15 },
+            { id: 10, name: 'Kekik 50g', price: 12 },
+            { id: 11, name: 'Nane 50g', price: 10 },
+            { id: 12, name: 'Zerdeçal 100g', price: 18 },
+            { id: 13, name: 'Hindistan Cevizi Yağı 250ml', price: 60 },
+            { id: 14, name: 'Elma Sirkesi 500ml', price: 22 },
+            { id: 15, name: 'Üzüm Sirkesi 500ml', price: 20 },
+            { id: 16, name: 'Doğal Sabun 100g', price: 18 },
+            { id: 17, name: 'Doğal Şampuan 250ml', price: 35 },
+            { id: 18, name: 'Lavanta Yağı 50ml', price: 28 },
+            { id: 19, name: 'Çörek Otu 100g', price: 14 },
+            { id: 20, name: 'Keten Tohumu 500g', price: 16 }
+        ];
+        let products = JSON.parse(localStorage.getItem('altinev_products')) || defaultProducts;
+
+        const kpiList = [
+            { name: 'ROE', value: '14.2%', target: '15%' },
+            { name: 'ROA', value: '8.7%', target: '10%' },
+            { name: 'Borç/Özsermaye', value: '0.68', target: '0.50' },
+            { name: 'Cari Oran', value: '1.85', target: '2.00' },
+            { name: 'Net Kâr Marjı', value: '22.4%', target: '25%' },
+            { name: 'Brüt Kâr Marjı', value: '38.7%', target: '40%' },
+            { name: 'EBITDA Marjı', value: '26.1%', target: '28%' },
+            { name: 'Alacak Devir Hızı', value: '5.3', target: '6.0' },
+            { name: 'Borç Devir Hızı', value: '4.8', target: '5.0' },
+            { name: 'Stok Devir Hızı', value: '6.2', target: '7.0' },
+            { name: 'Duran Varlık Devir H.', value: '1.9', target: '2.2' },
+            { name: 'Gelir Büyümesi', value: '12.3%', target: '15%' },
+            { name: 'Müşteri Edinme Maliyeti', value: '₺85', target: '₺75' },
+            { name: 'Müşteri Yaşam Boyu Değeri', value: '₺1.250', target: '₺1.500' },
+            { name: 'Çalışan Verimliliği', value: '₺28.000', target: '₺30.000' },
+            { name: 'Yeni Ürün Gelir Oranı', value: '8%', target: '12%' },
+            { name: 'Pazar Genişlemesi', value: '3.2%', target: '5%' },
+            { name: 'Çalışan Bağlılığı', value: '78%', target: '85%' },
+            { name: 'Çalışan Devir Oranı', value: '12%', target: '10%' },
+            { name: 'Faaliyet Nakit Akışı', value: '₺620.000', target: '₺700.000' }
+        ];
+
+        let portfolioAssets = [
+            { name: 'Altın', type: 'Maden', value: 367500, return: '+4.2%' },
+            { name: 'Gümüş', type: 'Maden', value: 190000, return: '+2.1%' },
+            { name: 'Katılım Fonu', type: 'Fon', value: 250000, return: '+8.7%' },
+            { name: 'Sukuk', type: 'Sabit Getiri', value: 120000, return: '+5.3%' },
+            { name: 'Mevduat', type: 'Mevduat', value: 250000, return: '+3.8%' },
+            { name: 'Gayrimenkul', type: 'Gayrimenkul', value: 770000, return: '+5.9%' },
+            { name: 'Döviz', type: 'Döviz', value: 132300, return: '-1.1%' },
+            { name: 'Hisse Sepeti', type: 'Hisse', value: 56000, return: '+12.5%' }
+        ];
+
+        // 42 biyobelirteç (B12 ve Omega-3 eklendi) - her birine detaylı yaşam tarzı ve beslenme önerisi
+        const biomarkers = [
+            { name: 'Telomer Uzunluğu', value: '7.2 kb', status: 'normal', advice: 'Haftada 3 kez 30 dk tempolu yürüyüş, yeşil çay, zerdeçal, C vitamini takviyesi, akdeniz diyeti.' },
+            { name: 'VO2 Max', value: '42 ml/kg', status: 'iyi', advice: 'Haftada 4 kez 45 dk kardiyo (koşu, yüzme, bisiklet), interval antrenmanları ekleyin.' },
+            { name: 'LDL Kolesterol', value: '110 mg/dL', status: 'sınır', advice: 'Doymuş yağları azaltın, lifli gıdalar (yulaf, mercimek), ceviz, keten tohumu tüketin.' },
+            { name: 'HDL Kolesterol', value: '55 mg/dL', status: 'iyi', advice: 'Omega-3 kaynakları (somon, sardalya), zeytinyağı, avokado, düzenli egzersiz.' },
+            { name: 'Hs-CRP', value: '1.2 mg/L', status: 'düşük risk', advice: 'Zerdeçal, zencefil, yeşil çay, anti-enflamatuar diyet, sigara ve alkolden uzak durun.' },
+            { name: 'HbA1c', value: '5.4%', status: 'normal', advice: 'Düşük glisemik indeksli besinler (tam tahıllar, baklagiller), şekerli içecekleri kesin.' },
+            { name: 'D Vitamini', value: '45 ng/mL', status: 'normal', advice: 'Güneş ışığı (günde 15 dk), D vitamini takviyesi (1000-2000 IU), yağlı balık tüketin.' },
+            { name: 'Kan Basıncı (Sistolik)', value: '120', status: 'ideal', advice: 'Tuz tüketimini azaltın (<5g/gün), potasyum zengini besinler (muz, patates), DASH diyeti.' },
+            { name: 'Kan Basıncı (Diastolik)', value: '80', status: 'ideal', advice: 'Stres yönetimi, meditasyon, düzenli egzersiz, magnezyum takviyesi.' },
+            { name: 'Açlık Kan Şekeri', value: '92 mg/dL', status: 'normal', advice: 'Düzenli öğün tüketin, ara öğünlerde ceviz/badem, işlenmiş gıdalardan kaçının.' },
+            { name: 'Insülin Direnci (HOMA-IR)', value: '1.8', status: 'normal', advice: 'Karbonhidrat kontrolü (karmaşık karbonhidratlar), egzersiz, uyku düzeni.' },
+            { name: 'Triglyceride', value: '130 mg/dL', status: 'normal', advice: 'Omega-3 takviyesi (2g/gün), balık tüketimi, basit şekerleri azaltın.' },
+            { name: 'Ferritin (Demir)', value: '80 ng/mL', status: 'normal', advice: 'Kırmızı et tüketimini haftada 2 öğüne indirin, C vitamini ile demir emilimini dengeleyin.' },
+            { name: 'Homosistein', value: '10 µmol/L', status: 'normal', advice: 'B12, B6 ve folik asit takviyesi, yeşil yapraklı sebzeler, turunçgiller tüketin.' },
+            { name: 'BNP (Kalp Yetmezliği)', value: '25 pg/mL', status: 'normal', advice: 'Tuz ve sıvı alımını dengeleyin, düzenli kardiyo egzersizi, kalp dostu diyet.' },
+            { name: 'Kortizol (Sabah)', value: '15 µg/dL', status: 'normal', advice: 'Stres yönetimi (meditasyon, yoga), uyku düzeni (7-8 saat), adaptogen bitkiler (ashwagandha).' },
+            { name: 'Testosteron (Erkek)', value: '550 ng/dL', status: 'normal', advice: 'Çinko ve D vitamini takviyesi, ağırlık antrenmanı, sağlıklı yağlar, uyku.' },
+            { name: 'Östrojen (Kadın)', value: '120 pg/mL', status: 'normal', advice: 'Fitoöstrojen kaynakları (soya, keten tohumu), düzenli egzersiz, sağlıklı kilo.' },
+            { name: 'TSH (Tiroid)', value: '2.1 µIU/mL', status: 'normal', advice: 'İyot (deniz tuzu, balık), selenyum (brezilya cevizi), tiroid dostu beslenme.' },
+            { name: 'T4 (Tiroid)', value: '8.5 µg/dL', status: 'normal', advice: 'Tiroid sağlığı için beslenme, iyot alımına dikkat, tiroid hormon testleri takibi.' },
+            { name: 'T3 (Tiroid)', value: '3.2 pg/mL', status: 'normal', advice: 'Tirozin zengini besinler (badem, avokado), selenyum ve çinko takviyesi.' },
+            { name: 'ALP (Karaciğer)', value: '70 U/L', status: 'normal', advice: 'Alkolü sınırlayın, karaciğer dostu besinler (enginar, sarımsak), bol su tüketin.' },
+            { name: 'ALT (Karaciğer)', value: '25 U/L', status: 'normal', advice: 'Karaciğer dostu diyet (zeytinyağı, balık, sebze), toksinlerden kaçının.' },
+            { name: 'AST (Karaciğer)', value: '22 U/L', status: 'normal', advice: 'Antioksidan tüketin (C ve E vitamini), karaciğer fonksiyon testlerini takip edin.' },
+            { name: 'GGT (Karaciğer)', value: '18 U/L', status: 'normal', advice: 'Yağlı gıdaları azaltın, lifli besinler, düzenli egzersiz, alkol tüketimini sınırlayın.' },
+            { name: 'Bilirubin (Total)', value: '0.8 mg/dL', status: 'normal', advice: 'Bol su tüketin, karaciğer sağlığını koruyun, antioksidan zengini beslenin.' },
+            { name: 'BUN (Böbrek)', value: '15 mg/dL', status: 'normal', advice: 'Protein alımını dengeleyin, bol su için, böbrek dostu beslenme (az tuz).' },
+            { name: 'Kreatinin', value: '0.9 mg/dL', status: 'normal', advice: 'Böbrek sağlığını korumak için bol su, protein alımını kontrol et, düzenli kontrol.' },
+            { name: 'Sodyum', value: '140 mEq/L', status: 'normal', advice: 'Tuz tüketimini azaltın, işlenmiş gıdalardan kaçının, potasyum zengini beslenin.' },
+            { name: 'Potasyum', value: '4.2 mEq/L', status: 'normal', advice: 'Muz, avokado, patates, ıspanak tüketin, düzenli kan basıncı takibi.' },
+            { name: 'Klorür', value: '102 mEq/L', status: 'normal', advice: 'Dengeli elektrolit alımı, bol su tüketimi, aşırı tuzdan kaçının.' },
+            { name: 'Kalsiyum', value: '9.5 mg/dL', status: 'normal', advice: 'Süt ürünleri, yeşil yapraklı sebzeler, D vitamini ile birlikte alın.' },
+            { name: 'Magnezyum', value: '2.1 mg/dL', status: 'normal', advice: 'Yeşil yapraklı sebzeler, badem, muz, magnezyum takviyesi (uyku ve kas sağlığı).' },
+            { name: 'Fosfor', value: '3.5 mg/dL', status: 'normal', advice: 'Protein ile dengeleyin, fosfor alımını kontrol edin, bol su tüketin.' },
+            { name: 'Demir Bağlama Kapasitesi', value: '320 µg/dL', status: 'normal', advice: 'Demir zengini beslenin (kırmızı et, ıspanak), C vitamini ile emilimi artırın.' },
+            { name: 'Laktat Dehidrogenaz (LDH)', value: '180 U/L', status: 'normal', advice: 'Egzersiz sonrası dinlenme, antioksidan tüketimi, düzenli sağlık kontrolü.' },
+            { name: 'Alkalen Fosfataz', value: '75 U/L', status: 'normal', advice: 'Kemik sağlığı için D vitamini ve kalsiyum alımı, düzenli egzersiz.' },
+            { name: 'Kreatin Kinaz (CK)', value: '140 U/L', status: 'normal', advice: 'Kas yorgunluğuna dikkat, egzersiz sonrası dinlenme, bol su tüketimi.' },
+            { name: 'Lipoprotein (a)', value: '15 mg/dL', status: 'normal', advice: 'Kardiyovasküler risk düşük, sağlıklı beslenme, düzenli egzersiz, sigara yok.' },
+            { name: 'B12 Vitamini', value: '450 pg/mL', status: 'normal', advice: 'Kırmızı et, balık, yumurta, süt ürünleri; vejetaryenseniz B12 takviyesi alın.' },
+            { name: 'Omega-3 (EPA/DHA)', value: '4.5%', status: 'normal', advice: 'Somon, sardalya, uskumru, ceviz, keten tohumu tüketin; haftada 2-3 porsiyon balık.' }
+        ];
+
+        // ===== UYGULAMA BAŞLAT =====
+        let geminiApiKey = localStorage.getItem('geminiApiKey') || '';
+
+        function initApp() {
+            renderModuleCards();
+            renderKpiSummary();
+            renderKpiFull();
+            renderProducts();
+            renderProductManagement();
+            renderModuleManagement();
+            renderPortfolio();
+            renderBiomarkers();
+            renderConsultancyPackages();
+            renderPackages();
+            initChart();
+            initSubscriptionToggle();
+            initFileUpload();
+            initAIButtons();
+
+            if (geminiApiKey) {
+                document.getElementById('geminiApiKey').value = geminiApiKey;
+            }
+
+            document.getElementById('aiCommandBtn').addEventListener('click', handleAICommand);
+            document.getElementById('aiCommandInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAICommand(); });
+
+            document.getElementById('saveApiKeyBtn').addEventListener('click', function() {
+                const key = document.getElementById('geminiApiKey').value.trim();
+                if (key) {
+                    geminiApiKey = key;
+                    localStorage.setItem('geminiApiKey', key);
+                    alert('API anahtarı kaydedildi.');
+                } else {
+                    alert('Lütfen geçerli bir API anahtarı girin.');
+                }
+            });
+
+            document.getElementById('generateReportBtn').addEventListener('click', generateAIReport);
+            document.getElementById('addModuleBtn').addEventListener('click', addModule);
+            document.getElementById('addProductBtn').addEventListener('click', addProduct);
+            document.getElementById('addAssetBtn').addEventListener('click', addAsset);
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const mod = this.dataset.module;
+                    if (mod) activateModule(mod);
+                });
+            });
+
+            activateModule('dashboard');
+            document.getElementById('menuToggle').addEventListener('click', toggleSidebar);
+            document.getElementById('sidebarOverlay').addEventListener('click', toggleSidebar);
+        }
+
+        // ===== PORTFÖY =====
+        function renderPortfolio() {
+            const tbody = document.getElementById('portfolioBody');
+            tbody.innerHTML = '';
+            portfolioAssets.forEach((a, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${a.name}</td>
+                    <td>${a.type}</td>
+                    <td class="text-right">₺${a.value.toLocaleString()}</td>
+                    <td class="text-right ${a.return.startsWith('+') ? 'text-green-400' : 'text-red-400'}">${a.return}</td>
+                    <td class="text-center"><button class="text-red-400 hover:text-red-300 text-xs" data-index="${idx}">Sil</button></td>
+                `;
+                tr.querySelector('button').addEventListener('click', function() {
+                    portfolioAssets.splice(idx, 1);
+                    renderPortfolio();
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addAsset() {
+            const name = document.getElementById('newAssetName').value.trim();
+            const type = document.getElementById('newAssetType').value.trim();
+            const value = parseFloat(document.getElementById('newAssetValue').value);
+            if (!name || !type || isNaN(value) || value <= 0) { alert('Tüm alanları doldurun'); return; }
+            const randomReturn = (Math.random() * 15 - 3).toFixed(1);
+            const sign = randomReturn >= 0 ? '+' : '';
+            portfolioAssets.push({ name, type, value, return: `${sign}${randomReturn}%` });
+            renderPortfolio();
+            document.getElementById('newAssetName').value = '';
+            document.getElementById('newAssetType').value = '';
+            document.getElementById('newAssetValue').value = '';
+        }
+
+        // ===== BIOMARKERS (42) - detaylı yaşam/beslenme önerileri =====
+        function renderBiomarkers() {
+            const grid = document.getElementById('biomarkerGrid');
+            grid.innerHTML = '';
+            biomarkers.forEach(b => {
+                const div = document.createElement('div');
+                div.className = 'biomarker-item';
+                div.innerHTML = `
+                    <div class="top-row">
+                        <span class="font-medium text-gray-200">${b.name}</span>
+                        <span>
+                            <span class="font-semibold text-gold">${b.value}</span>
+                            <span class="status bg-green-500/20 text-green-400 ml-1">${b.status}</span>
+                        </span>
+                    </div>
+                    <div class="advice-text">💡 ${b.advice}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // ===== DANIŞMANLIK PAKETLERİ =====
+        function renderConsultancyPackages() {
+            const container = document.getElementById('consultancyPackages');
+            const packages = [
+                { name: 'Strateji', price: 4999, desc: '3 Aylık Program, Pazar Raporu' },
+                { name: 'Dijital Pazarlama', price: 3999, desc: 'SEO, İçerik Stratejisi' },
+                { name: 'CFO Finans', price: 5999, desc: 'Modelleme, Risk Yönetimi' },
+                { name: 'İK & Liderlik', price: 3499, desc: 'Yetkinlik, Liderlik Eğitimi' },
+                { name: 'Dijital Dönüşüm', price: 6499, desc: 'Süreç Analizi, Otomasyon' },
+                { name: 'Verimlilik', price: 4499, desc: 'Darboğaz Analizi, Metrikler' },
+                { name: 'FIRE', price: 5499, desc: 'Simülasyon, Pasif Gelir', highlight: true },
+                { name: 'Sürdürülebilirlik', price: 4999, desc: 'ESG, Karbon Hesaplama' },
+                { name: 'İhracat', price: 6999, desc: 'Pazar Analizi, Mevzuat' },
+                { name: 'Yapay Zeka', price: 7499, desc: 'AI Fırsat Analizi, Veri' }
+            ];
+            container.innerHTML = '';
+            packages.forEach(p => {
+                const card = document.createElement('div');
+                card.className = `package-card ${p.highlight ? 'border-gold border-2' : ''}`;
+                card.innerHTML = `
+                    <h3 class="font-bold text-gold">${p.name}</h3>
+                    <div class="price mt-2">₺${p.price}</div>
+                    <ul><li>${p.desc}</li></ul>
+                    <a href="https://wa.me/905409666602?text=Merhaba,%20${p.name}%20paketini%20satın%20almak%20istiyorum." target="_blank" class="btn-select">WhatsApp ile Satın Al</a>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ===== MARKET =====
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="https://via.placeholder.com/200x120?text=${encodeURIComponent(p.name)}" alt="${p.name}" />
+                    <h4 class="font-semibold mt-2 text-sm">${p.name}</h4>
+                    <p class="text-gold font-bold">₺${p.price}</p>
+                    <a href="https://wa.me/905409666602?text=Merhaba,%20${p.name}%20ürününü%20sipariş%20etmek%20istiyorum." target="_blank" class="mt-2 bg-gold text-black px-3 py-1 rounded-full text-xs hover:bg-yellow-400 inline-block">WhatsApp ile Sipariş</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ===== KULLANICI PAKETLERİ =====
+        function renderPackages() {
+            const container = document.getElementById('packageContainer');
+            const pkgs = [
+                { name: 'Temel', monthly: 299, yearly: 2999, features: ['5 Kullanıcı', 'Finans & Muhasebe', 'Fatura'] },
+                { name: 'Profesyonel', monthly: 599, yearly: 5999, features: ['15 Kullanıcı', 'Stok & CRM', 'AI CFO'], highlight: true },
+                { name: 'Kurumsal', monthly: 1199, yearly: 11999, features: ['50 Kullanıcı', 'Üretim & Proje', '7/24 Destek'] },
+                { name: 'Elite', monthly: 2499, yearly: 24999, features: ['Sınırsız Kullanıcı', 'Tüm Modüller', 'AI Strateji'] }
+            ];
+            container.innerHTML = '';
+            pkgs.forEach(p => {
+                const card = document.createElement('div');
+                card.className = `package-card ${p.highlight ? 'border-gold border-2' : ''}`;
+                card.innerHTML = `
+                    <h3 class="font-bold text-lg">${p.name}</h3>
+                    <div class="price"><span class="monthly">₺${p.monthly}</span><span class="yearly">₺${p.yearly}</span></div>
+                    <p class="text-sm text-gray-400"><span class="monthly">/ay</span><span class="yearly">/yıl</span></p>
+                    <ul>${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+                    <a href="https://wa.me/905409666602?text=Merhaba,%20${p.name}%20paketini%20satın%20almak%20istiyorum." target="_blank" class="btn-select">WhatsApp ile Satın Al</a>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ===== ABONELİK TOGGLE =====
+        function initSubscriptionToggle() {
+            const monthlyTab = document.getElementById('monthlyTab');
+            const yearlyTab = document.getElementById('yearlyTab');
+            const packages = document.querySelectorAll('.package-card');
+
+            function setActiveTab(tab) {
+                monthlyTab.classList.remove('active');
+                yearlyTab.classList.remove('active');
+                tab.classList.add('active');
+            }
+
+            function togglePrices(isYearly) {
+                packages.forEach(pkg => {
+                    if (isYearly) pkg.classList.add('show-yearly');
+                    else pkg.classList.remove('show-yearly');
+                });
+            }
+
+            monthlyTab.addEventListener('click', function() { setActiveTab(this);
+                togglePrices(false); });
+            yearlyTab.addEventListener('click', function() { setActiveTab(this);
+                togglePrices(true); });
+            togglePrices(false);
+        }
+
+        // ===== DOSYA YÜKLEME =====
+        function initFileUpload() {
+            const fileInput = document.getElementById('fileUploadInput');
+            const fileList = document.getElementById('uploadedFilesList');
+            const dropArea = document.getElementById('fileDropArea');
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    const files = e.target.files;
+                    if (files.length > 0) {
+                        fileList.innerHTML = '';
+                        for (let i = 0; i < files.length; i++) {
+                            const item = document.createElement('div');
+                            item.className = 'flex justify-between items-center border-b border-gray-700 py-1';
+                            const icon = files[i].type.startsWith('image/') ? 'fa-image' : 'fa-file';
+                            item.innerHTML =
+                                `<span><i class="fas ${icon} text-gold mr-2"></i>${files[i].name} (${(files[i].size/1024).toFixed(1)} KB)</span><span class="text-green-400 text-xs">Yüklendi</span>`;
+                            fileList.appendChild(item);
+                        }
+                    }
+                });
+            }
+
+            if (dropArea) {
+                dropArea.addEventListener('dragover', (e) => { e.preventDefault();
+                    dropArea.classList.add('dragover'); });
+                dropArea.addEventListener('dragleave', () => { dropArea.classList.remove('dragover'); });
+                dropArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropArea.classList.remove('dragover');
+                    if (e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                        fileInput.dispatchEvent(new Event('change'));
+                    }
+                });
+            }
+        }
+
+        // ===== AI BUTONLARI =====
+        function initAIButtons() {
+            document.querySelectorAll('.ai-assist-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const module = this.dataset.module;
+                    if (!geminiApiKey) {
+                        alert('Lütfen önce Gemini API anahtarınızı kaydedin.');
+                        return;
+                    }
+                    const prompt =
+                        `Business OS.AI / AltınEV sistemi, "${module}" modülü hakkında kısa bir analiz ve öneri sun. Mevcut finansal verilere göre (bakiye 850.000, gelir 1.240.000, gider 890.000, net kar 350.000) değerlendirme yap.`;
+                    sendGeminiQuery(prompt, (response) => {
+                        alert(`AI Analizi (${module}):\n\n${response}`);
+                    });
+                });
+            });
+        }
+
+        // ===== DİĞER FONKSİYONLAR =====
+        function activateModule(moduleId) {
+            document.querySelectorAll('.module-content').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('module-' + moduleId);
+            if (target) target.classList.add('active');
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            const activeLink = document.querySelector(`.sidebar-link[data-module="${moduleId}"]`);
+            if (activeLink) activeLink.classList.add('active');
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('open');
+            }
+        }
+
+        function renderModuleCards() {
+            const container = document.getElementById('moduleCardsContainer');
+            container.innerHTML = '';
+            modules.forEach(mod => {
+                const card = document.createElement('div');
+                card.className = `module-card ${!mod.active ? 'disabled' : ''}`;
+                card.innerHTML =
+                    `<i class="fas ${mod.icon} text-2xl text-gold"></i><div class="mt-1 text-sm font-medium">${mod.name}</div><div class="text-xs text-gray-500">${mod.active ? 'Aktif' : 'Pasif'}</div>`;
+                card.addEventListener('click', () => { if (mod.active) activateModule(mod.id); });
+                container.appendChild(card);
+            });
+        }
+
+        function renderKpiSummary() {
+            const container = document.getElementById('kpiSummary');
+            container.innerHTML = '';
+            kpiList.slice(0, 6).forEach(k => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between text-sm';
+                div.innerHTML = `<span class="text-gray-300">${k.name}</span><span class="text-gold">${k.value}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderKpiFull() {
+            const container = document.getElementById('kpiFullList');
+            container.innerHTML = '';
+            kpiList.forEach(k => {
+                const div = document.createElement('div');
+                div.className = 'kpi-item';
+                div.innerHTML =
+                    `<span>${k.name}</span><span class="text-gold">${k.value} <span class="text-xs text-gray-500">(hedef: ${k.target})</span></span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderProductManagement() {
+            const list = document.getElementById('productManagementList');
+            list.innerHTML = '';
+            products.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between text-sm border-b border-gray-700 py-1';
+                item.innerHTML =
+                    `<span>${p.name} (₺${p.price})</span><button class="text-red-400 hover:text-red-300 text-xs" data-id="${p.id}">Sil</button>`;
+                item.querySelector('button').addEventListener('click', () => deleteProduct(p.id));
+                list.appendChild(item);
+            });
+        }
+
+        function addProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const price = parseFloat(document.getElementById('newProductPrice').value);
+            if (!name || isNaN(price) || price <= 0) { alert('Geçerli ürün adı ve fiyat girin'); return; }
+            const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            products.push({ id: newId, name, price });
+            localStorage.setItem('altinev_products', JSON.stringify(products));
+            renderProducts();
+            renderProductManagement();
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductPrice').value = '';
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('altinev_products', JSON.stringify(products));
+            renderProducts();
+            renderProductManagement();
+        }
+
+        function renderModuleManagement() {
+            const list = document.getElementById('moduleManagementList');
+            list.innerHTML = '';
+            modules.forEach(mod => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between text-sm border-b border-gray-700 py-2';
+                item.innerHTML =
+                    `<div class="flex items-center gap-2"><i class="fas ${mod.icon} text-gold"></i><span>${mod.name}</span></div><div class="flex items-center gap-3"><div class="toggle-switch ${mod.active ? 'active' : ''}" data-id="${mod.id}"></div><button class="text-red-400 hover:text-red-300 text-xs" data-id="${mod.id}">Sil</button></div>`;
+                const toggle = item.querySelector('.toggle-switch');
+                toggle.addEventListener('click', () => toggleModule(mod.id));
+                item.querySelector('button').addEventListener('click', () => deleteModule(mod.id));
+                list.appendChild(item);
+            });
+        }
+
+        function toggleModule(id) {
+            const mod = modules.find(m => m.id === id);
+            if (mod) {
+                mod.active = !mod.active;
+                localStorage.setItem('altinev_modules', JSON.stringify(modules));
+                renderModuleCards();
+                renderModuleManagement();
+            }
+        }
+
+        function deleteModule(id) {
+            if (id === 'dashboard' || id === 'yonetim') { alert('Bu modül silinemez.'); return; }
+            if (!confirm(`"${modules.find(m=>m.id===id)?.name}" modülünü silmek istediğinize emin misiniz?`)) return;
+            modules = modules.filter(m => m.id !== id);
+            localStorage.setItem('altinev_modules', JSON.stringify(modules));
+            renderModuleCards();
+            renderModuleManagement();
+            alert('Modül silindi.');
+        }
+
+        function addModule() {
+            const name = document.getElementById('newModuleName').value.trim();
+            const icon = document.getElementById('newModuleIcon').value.trim() || 'fa-cube';
+            if (!name) { alert('Modül adı girin'); return; }
+            const id = name.toLowerCase().replace(/\s+/g, '-');
+            if (modules.find(m => m.id === id)) { alert('Bu modül zaten var'); return; }
+            modules.push({ id, name, icon, active: true });
+            localStorage.setItem('altinev_modules', JSON.stringify(modules));
+            renderModuleCards();
+            renderModuleManagement();
+            alert('Modül eklendi. Menüde görmek için sayfayı yenileyin.');
+            document.getElementById('newModuleName').value = '';
+            document.getElementById('newModuleIcon').value = '';
+        }
+
+        function handleAICommand() {
+            const query = document.getElementById('aiCommandInput').value.trim();
+            if (!query) return;
+            if (!geminiApiKey) {
+                alert('Lütfen önce Gemini API anahtarınızı kaydedin.');
+                return;
+            }
+            sendGeminiQuery(query, (response) => {
+                alert('AI CFO: ' + response);
+            });
+            document.getElementById('aiCommandInput').value = '';
+        }
+
+        function sendGeminiQuery(prompt, callback) {
+            if (!geminiApiKey) {
+                callback('API anahtarı bulunamadı.');
+                return;
+            }
+            const url =
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+            const data = { contents: [{ parts: [{ text: prompt }] }] };
+            fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(res => res.json())
+                .then(result => {
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'Yanıt alınamadı.';
+                    callback(text);
+                })
+                .catch(err => {
+                    callback('Hata: ' + err.message);
+                });
+        }
+
+        function generateAIReport() {
+            const reportContainer = document.getElementById('aiReportContent');
+            if (!geminiApiKey) {
+                reportContainer.textContent = '⚠️ Lütfen önce Gemini API anahtarınızı kaydedin.';
+                return;
+            }
+            reportContainer.textContent = '⏳ Rapor oluşturuluyor... Lütfen bekleyin.';
+            reportContainer.classList.add('loading');
+
+            const financialData = `
+            Business OS.AI / AltınEV Finansal Veriler:
+            - Bakiye: 850.000 TL
+            - Toplam Gelir: 1.240.000 TL
+            - Toplam Gider: 890.000 TL
+            - Net Kâr: 350.000 TL
+            - Alacaklar: 210.000 TL
+            - Borçlar: 180.000 TL
+            - EBITDA: 280.000 TL
+            - Stok Değeri: 420.000 TL
+            - Çalışan: 42, Müşteri: 328
+            - Yatırım Portföyü: 1.850.000 TL
+            `;
+
+            const prompt =
+                `Aşağıdaki finansal verilere dayanarak kapsamlı bir yönetim raporu oluştur. Başlıklar: 1. Finansal Durum Özeti 2. Kârlılık Analizi 3. Nakit Akışı 4. Riskler ve Fırsatlar 5. Stratejik Öneriler. Veriler: ${financialData}`;
+
+            sendGeminiQuery(prompt, (response) => {
+                reportContainer.textContent = response;
+                reportContainer.classList.remove('loading');
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        let chartInstance = null;
+
+        function initChart() {
+            const ctx = document.getElementById('incomeExpenseChart');
+            if (!ctx) return;
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
+                    datasets: [{
+                        label: 'Gelir',
+                        data: [950, 1020, 1100, 1180, 1240, 1300],
+                        backgroundColor: 'rgba(74, 222, 128, 0.6)',
+                        borderRadius: 4,
+                    }, {
+                        label: 'Gider',
+                        data: [780, 810, 830, 870, 890, 920],
+                        backgroundColor: 'rgba(248, 113, 113, 0.6)',
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
